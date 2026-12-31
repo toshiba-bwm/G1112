@@ -48,7 +48,7 @@ footer{padding:24px 16px 90px;text-align:center;color:#64748b}
 <div id="explain" class="answer hidden"></div></section>
 <section id="buro" class="card hidden"><h2>Buro AI</h2><div id="chat"></div>
 <p><input id="ask" placeholder="Ask Buro anything…"></p><button onclick="askBuro()">Send</button></section>
-<section id="library" class="card hidden"><h2>Library</h2><h3>Teacher Guide</h3><div id="books" class="grid"></div></section>
+<section id="library" class="card hidden"><h2>Library</h2><h3>Text Books</h3><div id="studentBooks" class="grid"></div><h3>Teacher Guide</h3><div id="books" class="grid"></div></section>
 </main>
 <footer>G1112 public preview</footer>
 <nav><button onclick="show('home')">Home</button><button onclick="show('notes')">Notes</button><button onclick="show('exam')">Exam</button><button onclick="show('buro')">Buro AI</button><button onclick="show('library')">Library</button></nav>
@@ -64,6 +64,17 @@ const books=[
 [12,'Natural','Chemistry','1C4tPO9qIwRX5BEgxA0biZMszKOXEIFwZ'],[12,'Natural','Agriculture','1BmDin1kOAd4-QHu_MUW--3DO9SdXN2gJ'],
 [12,'Natural','IT','15p39DDBtFTBA9VjzeUEvhUvx0_1eYSgC'],[12,'Both','English','10nRH4lD3lGywCFOTuKaoURwHXWNp0Pmq'],
 [12,'Both','Mathematics','1H-uVYxTPKafvcNhfksWF8o_q6qxToWv9']];
+const studentBooks=[
+[11,'Natural','Agriculture','16djdbErL7O3JA3z9R5XqclyqIwp23PQ-'],[11,'Social','History','19QnRvBHdv9GtAL78MkkVTSNmLCZFyA9P'],
+[11,'Social','Geography','1zoQ5438C7uND1O5E0lit0GO5Kd9Vxwxp'],[11,'Natural','Chemistry','1EHKQbYud4ifDsNUDGvW5wUAgLDjFYnOk'],
+[11,'Natural','Physics','1jmqdGRbh7Gb2qEa4Ja7zel1J3dyDlzvy'],[11,'Both','Mathematics','1Xvwf9cF1zD6kgZu64CAl0tX7G-L-P8GB'],
+[11,'Social','Economics','1YtZM3OfgqyEKPqyuLr6nCi5RTuHuqlAq'],[11,'Natural','IT','1gNwBJ1ms0ZIDndVwVraudIR4IwyqWz17'],
+[11,'Both','English','1oc8i4gdrRe03NBkBg0eU6L-Fhr_7SCXo'],[11,'Natural','Biology','1Fxs7predYN6554TYqu1kXmI10kYeKzRF'],
+[12,'Natural','Physics','18iw6pOnzkKIQAaJeajn2XEQkVtQo8C3O'],[12,'Natural','Agriculture','10h_8SsPyBy7YP5RJTjWbqv7t923lTTJH'],
+[12,'Natural','Chemistry','1MtwDrtoDjL0HOinb9l__eUhwV3PLIuUQ'],[12,'Social','Geography','17JNNJq81974fiVbp-g49cY16-kHUeFQH'],
+[12,'Natural','IT','18cM0upr7TXMhoCgTvXgQvekYWFYkwblt'],[12,'Social','Economics','1MyEUFEfQSaN70awLfl_KhAi3acqCIQqw'],
+[12,'Social','History','1NapBPSUKhbNzbT3b-WQAyBOge_HSGGe8'],[12,'Both','Mathematics','145xYEDc88gK_01TyxabTqhjPi1M7F-Sd'],
+[12,'Natural','Biology','16ETaOTcwBlgSmDi1NOqGT1nlPUMODjx1'],[12,'Both','English','1wBnr73PPVBA8AX4t_8UDf0DSUBkrpfZj']];
 function pick(cls,val,el){document.querySelectorAll('.'+cls).forEach(x=>x.classList.remove('selected'));el.classList.add('selected');
 if(cls==='grade')grade=val;else stream=val;document.getElementById('start').disabled=!(grade&&stream)}
 document.querySelectorAll('.grade').forEach(b=>b.onclick=()=>pick('grade',b.dataset.grade,b));
@@ -74,13 +85,16 @@ function render(){document.getElementById('selection').textContent='Grade '+grad
 const natural=['Physics','Chemistry','Biology','Agriculture','English','Mathematics','Scholastic Aptitude','IT'];
 const social=['Geography','History','Economics','English','Mathematics','Scholastic Aptitude'];
 document.getElementById('subjects').textContent=(stream==='Natural'?natural:social).join(' · ');
+const card=(b,i,label,prefix)=>`<article class="book">
+<button class="dots" aria-label="Book options" onclick="toggleMenu('${prefix}${i}')">⋮</button>
+<div class="menu" id="menu${prefix}${i}"><a href="https://drive.google.com/uc?export=download&id=${b[3]}">Download</a></div>
+<div>📘</div><h3>Grade ${b[0]} ${b[2]} ${label}</h3><p class="muted">PDF</p>
+<a class="btn" target="_blank" rel="noopener" href="https://drive.google.com/file/d/${b[3]}/view">Open PDF</a></article>`;
 const list=books.filter(b=>b[0]==grade&&(b[1]===stream||b[1]==='Both'));
-document.getElementById('books').innerHTML=list.map((b,i)=>`<article class="book">
-<button class="dots" aria-label="Book options" onclick="toggleMenu(${i})">⋮</button>
-<div class="menu" id="menu${i}"><a href="https://drive.google.com/uc?export=download&id=${b[3]}">Download</a></div>
-<div>📘</div><h3>Grade ${b[0]} ${b[2]} Teacher Guide</h3><p class="muted">PDF</p>
-<a class="btn" target="_blank" rel="noopener" href="https://drive.google.com/file/d/${b[3]}/view">Open PDF</a></article>`).join('')||'<p>No books yet.</p>'}
-function toggleMenu(i){document.querySelectorAll('.menu').forEach((m,j)=>m.style.display=j===i&&m.style.display!=='block'?'block':'none')}
+document.getElementById('books').innerHTML=list.map((b,i)=>card(b,i,'Teacher Guide','t')).join('')||'<p>No books yet.</p>';
+const slist=studentBooks.filter(b=>b[0]==grade&&(b[1]===stream||b[1]==='Both'));
+document.getElementById('studentBooks').innerHTML=slist.map((b,i)=>card(b,i,'Student Book','s')).join('')||'<p>No books yet.</p>'}
+function toggleMenu(i){document.querySelectorAll('.menu').forEach(m=>m.style.display=m.id==='menu'+i&&m.style.display!=='block'?'block':'none')}
 function answer(ok){const e=document.getElementById('explain');e.classList.remove('hidden');
 e.innerHTML='<b>'+(ok?'Correct.':'Not correct. Correct answer: B.')+'</b><br><br><b>Deep explanation:</b> Mitochondria carry out aerobic respiration and produce most ATP. The nucleus stores DNA, ribosomes make proteins, and the Golgi apparatus modifies and packages materials. <b>Exam tip:</b> ATP production points to mitochondria.'}
 function askBuro(){const q=document.getElementById('ask').value.trim();if(!q)return;
